@@ -1,0 +1,18 @@
+{
+  "name": "Soft Sprint",
+  "short_name": "Soft Sprint",
+  "description": "A gentle, local-first focus timer for low-energy days.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3eee3",
+  "theme_color": "#f3eee3",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

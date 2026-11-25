@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+.screens/
+.chrome-profile*/
+.chrome.pid
+.serve.pid

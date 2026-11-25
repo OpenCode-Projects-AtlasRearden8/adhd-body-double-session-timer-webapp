@@ -1,0 +1,20 @@
+{
+  "name": "soft-sprint",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A gentle, local-first focus timer for low-energy days.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Asdale Dynamics, LLC",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "dev": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/serve.mjs --dist",
+    "test": "node --test test/*.test.js",
+    "check": "node --check src/app.js && node --check src/timer.js && node --check src/sessions.js && node --check src/chime.js && node --test test/*.test.js"
+  }
+}
