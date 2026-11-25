@@ -123,7 +123,7 @@ export function addSession(session, storage = getDefaultStorage()) {
   const existing = readSessions(storage);
 
   if (!normalized) {
-    return existing;
+    return { session: null, saved: false };
   }
 
   const nextSessions = [normalized, ...existing].slice(
@@ -132,15 +132,15 @@ export function addSession(session, storage = getDefaultStorage()) {
   );
 
   if (!storage) {
-    return nextSessions;
+    return { session: normalized, saved: false };
   }
 
   try {
     storage.setItem(SESSION_STORAGE_KEY, JSON.stringify(nextSessions));
+    return { session: normalized, saved: true };
   } catch {
+    return { session: normalized, saved: false };
   }
-
-  return nextSessions;
 }
 
 export function clearSessions(storage = getDefaultStorage()) {

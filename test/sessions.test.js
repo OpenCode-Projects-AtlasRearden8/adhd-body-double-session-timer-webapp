@@ -44,7 +44,7 @@ function makeSession(overrides = {}) {
 
 test("addSession stores a normalized session and reads it back", () => {
   const storage = createMemoryStorage();
-  addSession(
+  const result = addSession(
     makeSession({
       task: "  Write   the opening line  ",
       firstStep: "  Open   the doc ",
@@ -55,6 +55,8 @@ test("addSession stores a normalized session and reads it back", () => {
   );
 
   const sessions = readSessions(storage);
+  assert.equal(result.saved, true);
+  assert.equal(result.session.task, "Write the opening line");
   assert.equal(sessions.length, 1);
   assert.equal(sessions[0].task, "Write the opening line");
   assert.equal(sessions[0].firstStep, "Open the doc");
@@ -157,8 +159,18 @@ test("storage failures degrade without throwing", () => {
   };
 
   assert.deepEqual(readSessions(brokenStorage), []);
-  assert.doesNotThrow(() => addSession(makeSession(), brokenStorage));
+  assert.equal(addSession(makeSession(), brokenStorage).saved, false);
+  assert.equal(addSession(makeSession(), null).saved, false);
   assert.doesNotThrow(() => clearSessions(brokenStorage));
+});
+
+test("an invalid session is not reported as saved", () => {
+  const storage = createMemoryStorage();
+  const result = addSession(makeSession({ task: "   " }), storage);
+
+  assert.equal(result.session, null);
+  assert.equal(result.saved, false);
+  assert.deepEqual(readSessions(storage), []);
 });
 
 test("summarizeDay includes only sessions from the local reference day", () => {

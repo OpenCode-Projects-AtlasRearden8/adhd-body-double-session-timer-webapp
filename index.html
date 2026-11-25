@@ -483,7 +483,12 @@
       </footer>
     </div>
 
-    <dialog class="dialog" id="log-dialog" aria-labelledby="log-title">
+    <dialog
+      class="dialog"
+      id="log-dialog"
+      aria-labelledby="log-title"
+      aria-describedby="log-lede"
+    >
       <div class="dialog-inner">
         <div class="dialog-head">
           <div>
@@ -506,7 +511,7 @@
             </svg>
           </button>
         </div>
-        <p class="dialog-lede">
+        <p class="dialog-lede" id="log-lede">
           Saved only on this device. Nothing is sent anywhere.
         </p>
         <div class="log-list" id="log-list"></div>
@@ -519,11 +524,16 @@
       </div>
     </dialog>
 
-    <dialog class="dialog dialog--small" id="end-dialog" aria-labelledby="end-title">
+    <dialog
+      class="dialog dialog--small"
+      id="end-dialog"
+      aria-labelledby="end-title"
+      aria-describedby="end-lede"
+    >
       <div class="dialog-inner">
         <p class="eyebrow">End early?</p>
         <h2 id="end-title">What you have done still counts.</h2>
-        <p class="dialog-lede">
+        <p class="dialog-lede" id="end-lede">
           This sprint will be saved as a partial session. You can return to
           another gentle sprint whenever you are ready.
         </p>

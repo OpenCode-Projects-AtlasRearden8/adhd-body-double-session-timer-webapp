@@ -1,70 +1,119 @@
 # Soft Sprint
 
-A gentle, local-first focus timer for low-energy days. Soft Sprint is built for
-the moments when a normal productivity timer feels like too much: one quiet
-warm-up, one named task, one visual ring, and a soft chime at the end.
+Soft Sprint is a gentle, local-first focus timer for low-energy days, designed
+with low-energy and ADHD-friendly pacing in mind. It gives the moment a small,
+kind structure: one quiet warm-up, one named task, one visual ring, and a soft
+chime at the end.
 
-No accounts. No cloud. No streaks. Just a kinder on-ramp.
+No account. No cloud. No streak. Just a softer on-ramp.
 
 Built by **Asdale Dynamics, LLC**.
 
-## Why this exists
+## At a glance
 
-Low-energy days do not need a louder system. They need a smaller doorway.
-Soft Sprint keeps the whole ritual in one calm screen: settle your breathing,
-name a single task, choose a kind amount of time, and let a progress ring carry
-the rest. Your session history stays in your browser so you can see what
-happened without turning it into a scoreboard.
-
-## What is included
-
-- A one-minute guided warm-up with a breathing circle and pause/skip controls.
+- A one-minute breathing warm-up with pause, resume, and skip.
 - A single-task check-in with an optional tiny first step.
-- 5, 10, 15, and 25 minute sprint choices, with 10 minutes as the gentle default.
-- A large SVG progress ring with a running countdown and pause/resume support.
-- A soft, locally generated Web Audio chime at the end of a completed sprint.
-- A local session log for completed and partial sprints, saved in
-  `localStorage`.
-- Today's focus total and recent sessions in a quiet sidebar.
-- A sound preference that persists locally.
-- Responsive layout, keyboard focus states, dialog semantics, and reduced-motion
-  support.
-- A web app manifest and a local service worker for offline use after the first
-  visit.
+- 5, 10, 15, and 25 minute sprint choices, with 10 minutes as the default.
+- A large SVG progress ring, real-time countdown, and pause/resume support.
+- A soft Web Audio chime generated locally at completion.
+- A session log for complete and partial sprints, stored in `localStorage`.
+- A quiet daily summary and recent-session sidebar.
+- A responsive, keyboard-friendly interface with reduced-motion support.
+- A web app manifest and service worker for offline use after the first visit.
 - No third-party dependencies, external fonts, CDNs, analytics, or off-origin
   requests.
 
-## Run it locally
+## Quick start
 
-Requirements: Node.js 20 or newer for the included development server and tests.
-The web app itself is plain HTML, CSS, and JavaScript.
+Requirements: Node.js 20 or newer for the included local server and tests. The
+web app itself is plain HTML, CSS, and JavaScript, and has nothing to install.
+
+Run the source version:
 
 ```bash
-npm test
+npm start
+```
+
+Open `http://127.0.0.1:4173`.
+
+Run the production build:
+
+```bash
 npm run build
 npm run preview
 ```
 
-Then open `http://127.0.0.1:4173`.
+Open `http://127.0.0.1:4173` after the preview server starts.
 
-For live development against the source files:
+Run the checks:
 
 ```bash
-npm run dev
+npm run check
 ```
 
-There is nothing to install first because the project has no dependencies.
+`npm run check` syntax-checks the JavaScript and runs the full test suite with
+Node's built-in test runner.
 
-## How a session flows
+## How a session works
 
 1. **Settle in.** Start the one-minute warm-up, or skip straight to check-in.
+   The breathing circle is only a pace, not a rule.
 2. **Name one thing.** Enter a single task and, if useful, the smallest first
    step. Choose 5, 10, 15, or 25 minutes.
-3. **Focus softly.** Pause or resume at any time. The ring is driven by real
-   timestamps, not accumulated interval counts, so a throttled background tab
-   does not lose track of time.
-4. **Finish.** A soft chime plays when time is complete. The session appears in
-   your local log. Ending early is allowed and saves a partial session.
+3. **Focus softly.** Pause or resume at any time. The ring and countdown are
+   driven by real timestamps, not accumulated interval counts, so a throttled
+   background tab does not lose track of time.
+4. **Finish.** A soft chime plays when the full sprint completes. The session
+   is saved locally. Ending early is allowed and saves a partial session.
+
+The timer reconciles elapsed time when a hidden tab becomes visible again. If
+the browser suspends the tab, the completion screen and chime may arrive when
+the tab wakes rather than at the exact second.
+
+## Privacy and local data
+
+Soft Sprint has no backend, account system, telemetry, or analytics. Tasks,
+first steps, focus times, and the sound preference never leave the browser.
+
+| Storage key | Contents |
+| --- | --- |
+| `soft-sprint.sessions.v1` | Up to 40 recent complete and partial sessions |
+| `soft-sprint.sound.v1` | The local chime preference |
+
+Each session can include the task, optional first step, planned minutes,
+focused seconds, completion state, and completion time. The session log can be
+cleared from the Sessions dialog.
+
+Because the data lives in one browser profile:
+
+- Clearing site data removes the local history.
+- A different browser or device starts with an empty log.
+- Closing or reloading the tab during a sprint discards that in-progress sprint.
+- If `localStorage` is unavailable or full, the sprint still completes, but the
+  app tells you that the session could not be saved.
+
+The app uses no cookies and makes no off-origin requests. The service worker
+only handles same-origin app files.
+
+## Accessibility
+
+- Each step has a meaningful heading and visible keyboard focus styles.
+- The breathing animation is disabled when `prefers-reduced-motion` is set.
+- The layout uses large touch targets and works at narrow mobile widths.
+- Dialogs use native `<dialog>` semantics where supported.
+- Session status uses both a symbol and text, so it does not rely on color.
+- The header log button announces how many sessions are saved.
+- The timer can be paused and the chime can be turned off.
+- The interface avoids time pressure language and offers an early exit without
+  judgment.
+
+## Browser support
+
+Soft Sprint targets current evergreen browsers with support for ES modules,
+CSS grid, `localStorage`, and the Web Audio API. The app includes a fallback for
+browsers without native `<dialog>` support. Audio availability and autoplay
+rules vary by browser, so the chime is activated by a user gesture and can be
+disabled at any time.
 
 ## Project structure
 
@@ -88,27 +137,24 @@ There is nothing to install first because the project has no dependencies.
 ├── manifest.webmanifest
 ├── sw.js
 ├── LICENSE
+├── README.md
 └── STATUS.md
 ```
 
-## Data and privacy
+## Build and deploy
 
-Soft Sprint is local-first. Tasks, first steps, focus times, and the chime
-preference are stored only in the browser's `localStorage`. There is no backend,
-account, telemetry, or outbound request from the app. The session log keeps the
-40 most recent entries and can be cleared from the Sessions dialog.
+`npm run build` creates a self-contained `dist/` directory. Upload that directory
+to any static host. All app paths are relative, so it also works from a
+subdirectory. There is no server-side code and no build-time dependency.
 
-Because the data lives in one browser profile, clearing browser data or using a
-different browser will make the local log appear empty. Closing the tab during a
-sprint also prevents that in-progress sprint from being logged.
+The service worker caches the app shell after the first successful visit.
+Online visits refresh cached files in the background, while offline visits fall
+back to the local cache. Service workers require HTTPS in production; localhost
+is allowed for development.
 
-## Testing
+## Testing and verification
 
-```bash
-npm test
-```
-
-The test suite uses only Node's built-in test runner and covers:
+The suite uses only Node's built-in test runner and covers:
 
 - Timer initial state, start, tick, pause, resume, completion, and restart
   rejection.
@@ -119,25 +165,8 @@ The test suite uses only Node's built-in test runner and covers:
 - Static contract checks for element IDs, local-only assets, no external
   dependencies, the service worker shell, and the required license credit.
 
-Run `npm run check` to syntax-check the JavaScript and execute the tests.
-
-## Build and deploy
-
-`npm run build` creates a self-contained `dist/` directory. Upload that directory
-to any static host. All paths are relative, so it also works from a subdirectory.
-There is no server-side code and no build-time dependency.
-
-The service worker caches the app shell after the first successful visit.
-Because the app is local-first, it keeps working offline once cached.
-
-## Accessibility notes
-
-- All three steps have meaningful headings and visible focus styles.
-- The breathing animation is disabled when `prefers-reduced-motion` is set.
-- Dialogs use native `<dialog>` semantics where supported.
-- The timer can be paused and the chime can be turned off.
-- The interface avoids relying on color alone for session status.
-- The layout works at narrow mobile widths and uses large touch targets.
+See [STATUS.md](./STATUS.md) for the latest test count, browser checks, build
+result, and known gaps.
 
 Soft Sprint is a focus aid, not medical advice or treatment.
 

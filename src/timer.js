@@ -1,4 +1,3 @@
-
 export const TIMER_STATE = Object.freeze({
   IDLE: "idle",
   RUNNING: "running",

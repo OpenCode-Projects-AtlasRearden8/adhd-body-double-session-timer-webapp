@@ -691,11 +691,17 @@ function refreshHistory() {
 
   logCount.textContent = String(sessions.length);
   logCount.hidden = sessions.length === 0;
+  openLogButton.setAttribute(
+    "aria-label",
+    sessions.length === 0
+      ? "Open session log, no saved sessions"
+      : `Open session log, ${sessions.length} saved ${sessions.length === 1 ? "session" : "sessions"}`,
+  );
   renderRecentSessions(sessions);
   renderLog(sessions);
 }
 
-function showDone(session, early) {
+function showDone(session, early, saved) {
   doneEyebrow.textContent = early ? "A partial sprint" : "Session complete";
 
   doneTitle.replaceChildren();
@@ -718,9 +724,15 @@ function showDone(session, early) {
 
   doneTime.textContent = formatFocusedShort(session.focusedSeconds);
   doneTask.textContent = session.task;
-  doneNote.textContent = early
-    ? "Partial session saved only in this browser."
-    : "Saved only in this browser.";
+
+  if (!saved) {
+    doneNote.textContent =
+      "This browser could not save the session. Your focus still counts.";
+  } else if (early) {
+    doneNote.textContent = "Partial session saved only in this browser.";
+  } else {
+    doneNote.textContent = "Saved only in this browser.";
+  }
 
   showScreen("done");
 }
@@ -749,9 +761,13 @@ function finishSprint({ early }) {
   activeSession = null;
   focusTimer = null;
   endDialogWasRunning = false;
-  addSession(session);
-  showDone(session, early);
+  const result = addSession(session);
+  showDone(session, early, result.saved);
   refreshHistory();
+
+  if (!result.saved) {
+    showToast("This browser could not save the session.");
+  }
 
   if (!early && soundEnabled) {
     playSoftChime().catch(() => {});

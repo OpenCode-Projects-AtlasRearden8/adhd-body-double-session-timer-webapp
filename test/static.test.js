@@ -30,6 +30,21 @@ test("the document has no duplicate ids", async () => {
   assert.equal(new Set(ids).size, ids.length);
 });
 
+test("ARIA references point to existing elements", async () => {
+  const html = await read("index.html");
+  const ids = new Set(
+    [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]),
+  );
+  const references = [
+    ...html.matchAll(/\b(?:aria-labelledby|aria-describedby)="([^"]+)"/g),
+  ].flatMap((match) => match[1].split(/\s+/));
+
+  assert.ok(references.length > 10);
+  for (const reference of references) {
+    assert.ok(ids.has(reference), `Missing ARIA target #${reference}`);
+  }
+});
+
 test("HTML and CSS do not load external resources", async () => {
   const [html, css] = await Promise.all([read("index.html"), read("styles.css")]);
   const externalAttribute =
@@ -86,6 +101,29 @@ test("the service worker app shell exists", async () => {
       `Service worker references missing ${shellPath}`,
     );
   }
+});
+
+test("the manifest and service worker stay local and refresh cached assets", async () => {
+  const [manifestSource, serviceWorker] = await Promise.all([
+    read("manifest.webmanifest"),
+    read("sw.js"),
+  ]);
+  const manifest = JSON.parse(manifestSource);
+
+  assert.equal(manifest.start_url, "./");
+  assert.equal(manifest.scope, "./");
+  for (const icon of manifest.icons) {
+    assert.match(icon.src, /^\.\//);
+    assert.ok(
+      existsSync(path.join(root, icon.src)),
+      `Manifest references missing ${icon.src}`,
+    );
+  }
+
+  assert.doesNotMatch(serviceWorker, /https?:\/\//i);
+  assert.match(serviceWorker, /url\.origin !== self\.location\.origin/);
+  assert.match(serviceWorker, /request\.mode === "navigate"/);
+  assert.match(serviceWorker, /fetch\(request\)/);
 });
 
 test("the MIT license carries the required copyright line", async () => {
